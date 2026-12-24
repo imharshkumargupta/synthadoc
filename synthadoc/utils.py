@@ -76,7 +76,8 @@ def normalise_ts(ts: str) -> str:
             return ts  # unparseable; pass through unchanged
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
-    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    # An offset is a fact about the instant, not a label: 00:20:23+05:30 is 18:50:23Z.
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 # C0 control characters other than tab, newline and carriage return. They have
