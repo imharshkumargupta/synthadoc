@@ -170,6 +170,15 @@ def test_normalise_ts_drops_microseconds():
     assert normalise_ts("2026-09-22T20:06:38.633310+00:00") == "2026-09-22T20:06:38Z"
 
 
+def test_normalise_ts_converts_ahead_of_utc_offset():
+    # An offset is a fact about the instant: 00:20:23+05:30 is 18:50:23Z the day before.
+    assert normalise_ts("2026-09-19T00:20:23+05:30") == "2026-09-18T18:50:23Z"
+
+
+def test_normalise_ts_converts_behind_utc_offset():
+    assert normalise_ts("2026-09-19T00:20:23-07:00") == "2026-09-19T07:20:23Z"
+
+
 # ---------------------------------------------------------------------------
 # BUG-24 — WikiStorage.write_page must be atomic
 # ---------------------------------------------------------------------------
