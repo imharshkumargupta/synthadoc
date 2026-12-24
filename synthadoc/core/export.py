@@ -437,6 +437,8 @@ class ExportAgent:
                     ingested_dt = datetime.fromisoformat(str(url_sources[0].ingested))
                     if ingested_dt.tzinfo is None:
                         ingested_dt = ingested_dt.replace(tzinfo=timezone.utc)
+                    else:
+                        ingested_dt = ingested_dt.astimezone(timezone.utc)
                     fm["stale_after"] = (
                         ingested_dt + timedelta(days=url_staleness_days)
                     ).strftime("%Y-%m-%dT%H:%M:%SZ")
