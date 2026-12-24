@@ -1178,6 +1178,27 @@ def test_okf_stale_after_computed_when_staleness_configured(tmp_path):
     assert fm["stale_after"] == "2026-07-30T10:00:00Z"
 
 
+def test_okf_stale_after_converts_a_source_offset(tmp_path):
+    """A source ingested with an offset is that instant in UTC, not that wall clock relabelled."""
+    store = _make_store(tmp_path)
+    page = WikiPage(
+        title="Web Page", tags=[], content="Content.",
+        status=LifecycleState.ACTIVE, confidence="high",
+        sources=[SourceRef(file="https://example.com/article",
+                           hash="abc123", size=1000,
+                           ingested="2026-05-01T10:00:00+05:30")],
+        created="2026-05-01", updated=None, orphan=False, type="concept",
+    )
+    store.write_page("web-page", page)
+    agent = _agent(tmp_path, store)
+    result = agent._render_okf(
+        {"web-page": store.read_page("web-page")}, [],
+        url_staleness_days=90,
+    )
+    fm = _parse_frontmatter(result["wiki/web-page.md"])
+    assert fm["stale_after"] == "2026-07-30T04:30:00Z"
+
+
 def test_okf_stale_after_absent_when_staleness_zero(tmp_path):
     """stale_after must not appear when url_staleness_days is 0 (disabled)."""
     store = _make_store(tmp_path)
